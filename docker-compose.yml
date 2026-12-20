@@ -1,29 +1,52 @@
 services:
 
-  appdaemon:
-    container_name: appdaemon
-    restart: always
+#  appdaemon:
+#    container_name: appdaemon
+#    profiles:
+#      - legacy
+#    restart: always
 #    image: acockburn/appdaemon:latest
-    image: acockburn/appdaemon:4.5.12
-    environment:
-      HA_URL: http://${SERVER_IP}:8123
-      TOKEN: ${HA_TOKEN}
+#    image: acockburn/appdaemon:4.5.13
+#    environment:
+#      HA_URL: http://${SERVER_IP}:8123
+#      TOKEN: ${HA_TOKEN}
 #      DASH_URL: http://${SERVER_IP}:5050
-      DASH_URL: http://0.0.0.0:5050
+#      DASH_URL: http://0.0.0.0:5050
+#    ports:
+#      - "5050:5050"
+#    volumes:
+#      - /etc/localtime:/etc/localtime:ro
+#      - ./data/homeassistant/config/appdaemon:/conf
+#      - /var/run/dbus:/var/run/dbus #This is only needed if wanting to use Bluetooth, can delete otherwise
+#    depends_on:
+#      - homeassistant
+
+  nspanel-lovelace-ui:
+    image: ghcr.io/jobr99/nspanel-lovelace-ui:latest
+    restart: unless-stopped
+    environment:
+      STANDALONE: "1"
+      WEB_STANDALONE: "true"
+      WEB_PASSWORD: ${NSPANEL_WEB_PASSWORD}
+      MQTT_SERVER: mqtt
+      MQTT_PORT: "1883"
+      MQTT_USER: ${MQTT_USER}
+      MQTT_PASS: ${MQTT_PASS}
+      LOGLEVEL: INFO
     ports:
-      - "5050:5050"
+      - "8099:8099"
     volumes:
       - /etc/localtime:/etc/localtime:ro
-      - ./data/homeassistant/config/appdaemon:/conf
-      - /var/run/dbus:/var/run/dbus #This is only needed if wanting to use Bluetooth, can delete otherwise
+      - ./data/homeassistant/config/nspanel:/config
     depends_on:
       - homeassistant
+      - mqtt
 
 
   homeassistant:
     container_name: homeassistant
-    image: "ghcr.io/home-assistant/home-assistant:2026.10"
-#    image: "ghcr.io/home-assistant/home-assistant:stable"
+#    image: "ghcr.io/home-assistant/home-assistant:2026.10"
+    image: "ghcr.io/home-assistant/home-assistant:stable"
     restart: always
     environment:
       - TZ=Europe/Berlin
